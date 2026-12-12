@@ -40,6 +40,10 @@ dependencies {
 	// GraphQL DGS dependencies
 	implementation platform('com.netflix.graphql.dgs:graphql-dgs-platform-dependencies:12.1.0')
 	implementation 'com.netflix.graphql.dgs:graphql-dgs-spring-graphql-starter'
+	// JWT
+	implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
 }
 
 tasks.named('test') {
