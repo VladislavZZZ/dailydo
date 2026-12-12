@@ -3,10 +3,12 @@ package com.dailydo.backend.auth;
 import com.dailydo.backend.auth.dto.AuthPayload;
 import com.dailydo.backend.auth.dto.LoginInput;
 import com.dailydo.backend.auth.dto.RegisterInput;
+import com.dailydo.backend.common.error.ConflictException;
+import com.dailydo.backend.common.error.UnauthenticatedException;
+import com.dailydo.backend.common.error.ValidationException;
 import com.dailydo.backend.user.User;
 import com.dailydo.backend.user.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,15 +33,14 @@ public class AuthService {
         String username = input.username().trim();
 
         if (input.password().length() < MIN_PASSWORD_LENGTH) {
-            throw new IllegalArgumentException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters long.");
+            throw new ValidationException("PASSWORD_TOO_SHORT", "password",
+                    "Password must be at least " + MIN_PASSWORD_LENGTH + " characters long");
         }
-
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Email is already in use.");
+            throw new ConflictException("EMAIL_TAKEN", "email", "Email is already in use");
         }
-
         if (userRepository.existsByUsername(username)) {
-            throw new IllegalArgumentException("Username is already in use.");
+            throw new ConflictException("USERNAME_TAKEN", "username", "Username is already in use");
         }
 
         User user = new User();
@@ -55,7 +56,7 @@ public class AuthService {
     public AuthPayload login(LoginInput input) {
         User user = userRepository.findByEmail(normalizeEmail(input.email()))
                 .filter(u -> passwordEncoder.matches(input.password(), u.getPasswordHash()))
-                .orElseThrow(() -> new BadCredentialsException("Invalid email or password."));
+                .orElseThrow(() -> new UnauthenticatedException("INVALID_CREDENTIALS", "Invalid email or password"));
         return new AuthPayload(jwtService.generateToken(user.getId()), user);
     }
 
