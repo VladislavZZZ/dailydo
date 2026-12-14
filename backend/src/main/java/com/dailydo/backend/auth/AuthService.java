@@ -62,9 +62,18 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public Optional<User> currentUser() {
+        return currentUserId().flatMap(userRepository::findById);
+    }
+
+    public UUID requireCurrentUserId() {
+        return currentUserId()
+                .orElseThrow(() -> new UnauthenticatedException("UNAUTHENTICATED", "Authentication required"));
+    }
+
+    private Optional<UUID> currentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof UUID userId) {
-            return userRepository.findById(userId);
+            return Optional.of(userId);
         }
         return Optional.empty();
     }

@@ -1,10 +1,12 @@
 type Query {
     me: User
+    feed(first: Int! = 10, after: String): PostConnection!
 }
 
 type Mutation {
     register(input: RegisterInput!): AuthPayload!
     login(input: LoginInput!): AuthPayload!
+    createPost(input: CreatePostInput!): Post!
 }
 
 input RegisterInput {
@@ -28,4 +30,35 @@ type User {
     email: String!
     username: String!
     createdAt: String!
+}
+
+type Post {
+    id: ID!
+    content: String!
+    mediaUrls: [String!]!
+    links: [String!]!
+    postDate: String!
+    createdAt: String!
+}
+
+input CreatePostInput {
+    content: String!
+    mediaUrls: [String!]
+    links: [String!]
+    postDate: String        # "yyyy-MM-dd"
+}
+
+type PostConnection {
+    edges: [PostEdge!]!
+    pageInfo: PageInfo!
+}
+
+type PostEdge {
+    node: Post!
+    cursor: String!
+}
+
+type PageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
 }
